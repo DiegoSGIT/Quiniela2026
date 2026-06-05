@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { 
-    Box, Typography, Container, Grid, Card, CardContent, 
+    Box, Typography, Container, Card, CardContent, 
     TextField, Button, Chip, AppBar, Toolbar, Tabs, Tab,
     Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper,
     FormControl, InputLabel, Select, MenuItem 
@@ -28,9 +28,7 @@ const Dashboard = () => {
     const [selectedChampionId, setSelectedChampionId] = useState<string>('');
     const [submittedChampion, setSubmittedChampion] = useState<Team | null>(null);
     
-    // NUEVO ESTADO: Para controlar qué fase se está mostrando
     const [selectedPhase, setSelectedPhase] = useState<string>('Todas');
-    
     const [currentTab, setCurrentTab] = useState(0);
     const navigate = useNavigate();
 
@@ -135,10 +133,8 @@ const Dashboard = () => {
         }
     };
 
-    // Extraemos las fases únicas para llenar el selector dinámicamente
     const uniquePhases = Array.from(new Set(matches.map(m => m.phase_name || 'Partidos')));
     
-    // Filtramos los partidos basados en la selección actual
     const displayedMatches = selectedPhase === 'Todas' 
         ? matches 
         : matches.filter(m => (m.phase_name || 'Partidos') === selectedPhase);
@@ -148,7 +144,6 @@ const Dashboard = () => {
             <AppBar 
                 position="static" 
                 sx={{ 
-                    /* Fondo con imagen de estadio y un filtro degradado encima para que no estorbe al texto */
                     backgroundImage: 'linear-gradient(to right, rgba(15, 15, 15, 0.9), rgba(157, 0, 255, 0.7)), url(https://images.unsplash.com/photo-1518605368461-1e12522774db?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80)',
                     backgroundSize: 'cover',
                     backgroundPosition: 'center',
@@ -157,10 +152,7 @@ const Dashboard = () => {
                 }}
             >
                 <Toolbar sx={{ py: 1.5 }}>
-                    {/* Ícono decorativo al lado del título */}
                     <SportsSoccerIcon sx={{ mr: 2, fontSize: 36, color: '#00FF87' }} />
-                    
-                    {/* Título de la Quiniela */}
                     <Typography 
                         variant="h4" 
                         component="div" 
@@ -175,8 +167,6 @@ const Dashboard = () => {
                     >
                         QUINIELA <span style={{ color: '#00FF87' }}>2026</span>
                     </Typography>
-
-                    {/* Botón de Salir mejorado */}
                     <Button 
                         color="inherit" 
                         onClick={handleLogout} 
@@ -205,7 +195,6 @@ const Dashboard = () => {
                     </Tabs>
                 </Box>
 
-                {/* VISTA 1: PARTIDOS */}
                 {currentTab === 0 && (
                     <>
                         <Card sx={{ background: 'linear-gradient(135deg, rgba(157,0,255,0.2) 0%, rgba(0,255,135,0.1) 100%)', backdropFilter: 'blur(10px)', border: '1px solid rgba(255, 255, 255, 0.2)', borderRadius: 4, mb: 5, p: 2 }}>
@@ -244,7 +233,6 @@ const Dashboard = () => {
                             </CardContent>
                         </Card>
 
-                        {/* SELECTOR DE FASES */}
                         {matches.length > 0 && (
                             <Box sx={{ display: 'flex', justifyContent: 'center', mb: 5 }}>
                                 <FormControl variant="outlined" sx={{ minWidth: 250 }}>
@@ -271,152 +259,83 @@ const Dashboard = () => {
                             </Box>
                         )}
 
-                        <Grid container spacing={4}>
+                        {/* --- SOLUCIÓN: CONTENEDOR FLEXBOX EN LUGAR DE GRID --- */}
+                        <Box 
+                            sx={{ 
+                                display: 'flex', 
+                                flexWrap: 'wrap', 
+                                justifyContent: 'center', 
+                                gap: 4, 
+                                width: '100%' 
+                            }}
+                        >
                             {displayedMatches.length === 0 ? (
                                 <Typography sx={{ color: 'gray', width: '100%', textAlign: 'center', mt: 5 }}>No hay partidos para esta fase.</Typography>
                             ) : (
                                 displayedMatches.map((match) => {
                                     const isCardLocked = match.is_locked || scores[match.id]?.isSubmitted;
                                     return (
-                                        <Grid item xs={12} sm={8} md={6} lg={4} key={match.id}>
-                                            <Card sx={{ background: isCardLocked ? 'rgba(15, 15, 15, 0.8)' : 'rgba(30, 30, 30, 0.6)', backdropFilter: 'blur(10px)', border: isCardLocked ? '1px solid rgba(255, 255, 255, 0.05)' : '1px solid rgba(255, 255, 255, 0.1)', borderRadius: 4, p: 1, transition: 'transform 0.2s', opacity: isCardLocked ? 0.7 : 1, '&:hover': { transform: isCardLocked ? 'none' : 'translateY(-5px)', border: isCardLocked ? '' : '1px solid #9D00FF' } }}>
+                                        <Box key={match.id} sx={{ width: '100%', maxWidth: 360, display: 'flex' }}>
+                                            <Card sx={{ 
+                                                width: '100%',
+                                                background: isCardLocked ? 'rgba(15, 15, 15, 0.8)' : 'rgba(30, 30, 30, 0.6)', 
+                                                backdropFilter: 'blur(10px)', 
+                                                border: isCardLocked ? '1px solid rgba(255, 255, 255, 0.05)' : '1px solid rgba(255, 255, 255, 0.1)', 
+                                                borderRadius: 4, 
+                                                p: 1, 
+                                                transition: 'transform 0.2s', 
+                                                opacity: isCardLocked ? 0.7 : 1, 
+                                                '&:hover': { transform: isCardLocked ? 'none' : 'translateY(-5px)', border: isCardLocked ? '' : '1px solid #9D00FF' } 
+                                            }}>
                                                 <CardContent sx={{ p: 2 }}>
-    {/* ENCABEZADO: DETALLADO EN 2 FILAS ESTRICTAS */}
-    <Box sx={{ display: 'block', width: '100%', textAlign: 'center', mb: 3 }}>
-        
-        {/* FILA 1: Solo el Grupo */}
-        <Box sx={{ display: 'block', mb: 1.5 }}>
-            <Chip 
-                label={`Grupo ${match.home_team.group_name || '-'}`} 
-                size="small" 
-                sx={{ 
-                    background: '#9D00FF', 
-                    color: 'white', 
-                    fontWeight: 'bold',
-                    fontSize: '0.85rem',
-                    px: 0.5
-                }} 
-            />
-        </Box>
+                                                    <Box sx={{ display: 'block', width: '100%', textAlign: 'center', mb: 3 }}>
+                                                        <Box sx={{ display: 'block', mb: 1.5 }}>
+                                                            <Chip 
+                                                                label={`Grupo ${match.home_team.group_name || '-'}`} 
+                                                                size="small" 
+                                                                sx={{ background: '#9D00FF', color: 'white', fontWeight: 'bold', fontSize: '0.85rem', px: 0.5 }} 
+                                                            />
+                                                        </Box>
+                                                        <Box sx={{ display: 'block' }}>
+                                                            <Typography variant="caption" sx={{ color: '#00FF87', fontWeight: 'bold', fontSize: '0.85rem', letterSpacing: '0.5px' }}>
+                                                                {formatDate(match.kickoff_time)}
+                                                            </Typography>
+                                                        </Box>
+                                                    </Box>
 
-        {/* FILA 2: Solo la Fecha y Hora */}
-        <Box sx={{ display: 'block' }}>
-            <Typography 
-                variant="caption" 
-                sx={{ 
-                    color: '#00FF87', 
-                    fontWeight: 'bold', 
-                    fontSize: '0.85rem', 
-                    letterSpacing: '0.5px' 
-                }}
-            >
-                {formatDate(match.kickoff_time)}
-            </Typography>
-        </Box>
+                                                    <Box sx={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', rowGap: 2, justifyItems: 'center', alignItems: 'center', mb: 3 }}>
+                                                        <Box display="flex" flexDirection="column" alignItems="center" width="100%">
+                                                            <Typography component="div" sx={{ display: 'block', width: '100%', textAlign: 'center', color: 'gray', fontSize: '0.65rem', fontWeight: 'bold', letterSpacing: '1px', mb: 1 }}>LOCAL</Typography>
+                                                            {match.home_team.flag_url ? <img src={match.home_team.flag_url} width="45" alt="flag" style={{ borderRadius: '4px', boxShadow: '0 2px 4px rgba(0,0,0,0.5)' }}/> : <Typography fontSize={24}>🏳️</Typography>}
+                                                            <Typography variant="subtitle2" fontWeight="900" color="white" mt={0.5}>{match.home_team.code}</Typography>
+                                                        </Box>
 
-    </Box>
+                                                        <Box></Box>
 
-    {/* CUADRÍCULA CSS RÍGIDA (Banderas arriba, Goles abajo) */}
-    <Box 
-        sx={{ 
-            display: 'grid', 
-            gridTemplateColumns: '1fr auto 1fr', 
-            rowGap: 2, 
-            justifyItems: 'center', 
-            alignItems: 'center', 
-            mb: 3
-        }}
-    >
-        {/* --- PISO 1: BANDERAS Y NOMBRES --- */}
-        
-        {/* Local */}
-        <Box display="flex" flexDirection="column" alignItems="center" width="100%">
-            <Typography component="div" sx={{ display: 'block', width: '100%', textAlign: 'center', color: 'gray', fontSize: '0.65rem', fontWeight: 'bold', letterSpacing: '1px', mb: 1 }}>
-                LOCAL
-            </Typography>
-            {match.home_team.flag_url ? (
-                <img src={match.home_team.flag_url} width="45" alt="flag" style={{ borderRadius: '4px', boxShadow: '0 2px 4px rgba(0,0,0,0.5)' }}/>
-            ) : (
-                <Typography fontSize={24}>🏳️</Typography>
-            )}
-            <Typography variant="subtitle2" fontWeight="900" color="white" mt={0.5}>{match.home_team.code}</Typography>
-        </Box>
+                                                        <Box display="flex" flexDirection="column" alignItems="center" width="100%">
+                                                            <Typography component="div" sx={{ display: 'block', width: '100%', textAlign: 'center', color: 'gray', fontSize: '0.65rem', fontWeight: 'bold', letterSpacing: '1px', mb: 1 }}>VISITA</Typography>
+                                                            {match.away_team.flag_url ? <img src={match.away_team.flag_url} width="45" alt="flag" style={{ borderRadius: '4px', boxShadow: '0 2px 4px rgba(0,0,0,0.5)' }}/> : <Typography fontSize={24}>🏳️</Typography>}
+                                                            <Typography variant="subtitle2" fontWeight="900" color="white" mt={0.5}>{match.away_team.code}</Typography>
+                                                        </Box>
 
-        {/* Espacio central superior */}
-        <Box></Box>
+                                                        <TextField type="number" variant="outlined" inputProps={{ inputMode: 'numeric', pattern: '[0-9]*', style: { textAlign: 'center', fontSize: '1.4rem', color: '#00FF87', padding: '10px 5px', fontWeight: 'bold' } }} sx={{ width: '65px', background: 'rgba(0,0,0,0.6)', borderRadius: 2, '& fieldset': { borderColor: 'rgba(255,255,255,0.15)' } }} disabled={isCardLocked} value={scores[match.id]?.home || ''} onChange={(e) => handleScoreChange(match.id, 'home', e.target.value)} onKeyDown={preventInvalidKeys} placeholder="0" />
+                                                        <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.4)', fontWeight: '900', fontSize: '1.2rem', px: 1 }}>VS</Typography>
+                                                        <TextField type="number" variant="outlined" inputProps={{ inputMode: 'numeric', pattern: '[0-9]*', style: { textAlign: 'center', fontSize: '1.4rem', color: '#00FF87', padding: '10px 5px', fontWeight: 'bold' } }} sx={{ width: '65px', background: 'rgba(0,0,0,0.6)', borderRadius: 2, '& fieldset': { borderColor: 'rgba(255,255,255,0.15)' } }} disabled={isCardLocked} value={scores[match.id]?.away || ''} onChange={(e) => handleScoreChange(match.id, 'away', e.target.value)} onKeyDown={preventInvalidKeys} placeholder="0" />
+                                                    </Box>
 
-        {/* Visita */}
-        <Box display="flex" flexDirection="column" alignItems="center" width="100%">
-            <Typography component="div" sx={{ display: 'block', width: '100%', textAlign: 'center', color: 'gray', fontSize: '0.65rem', fontWeight: 'bold', letterSpacing: '1px', mb: 1 }}>
-                VISITA
-            </Typography>
-            {match.away_team.flag_url ? (
-                <img src={match.away_team.flag_url} width="45" alt="flag" style={{ borderRadius: '4px', boxShadow: '0 2px 4px rgba(0,0,0,0.5)' }}/>
-            ) : (
-                <Typography fontSize={24}>🏳️</Typography>
-            )}
-            <Typography variant="subtitle2" fontWeight="900" color="white" mt={0.5}>{match.away_team.code}</Typography>
-        </Box>
-
-        {/* --- PISO 2: CUADROS DE GOLES Y VS --- */}
-        
-        {/* Cuadro Goles Local */}
-        <TextField 
-            type="number" 
-            variant="outlined" 
-            inputProps={{ inputMode: 'numeric', pattern: '[0-9]*', style: { textAlign: 'center', fontSize: '1.4rem', color: '#00FF87', padding: '10px 5px', fontWeight: 'bold' } }} 
-            sx={{ width: '65px', background: 'rgba(0,0,0,0.6)', borderRadius: 2, '& fieldset': { borderColor: 'rgba(255,255,255,0.15)' } }} 
-            disabled={isCardLocked} 
-            value={scores[match.id]?.home || ''} 
-            onChange={(e) => handleScoreChange(match.id, 'home', e.target.value)} 
-            onKeyDown={preventInvalidKeys} 
-            placeholder="0" 
-        />
-
-        {/* Texto VS */}
-        <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.4)', fontWeight: '900', fontSize: '1.2rem', px: 1 }}>VS</Typography>
-
-        {/* Cuadro Goles Visita */}
-        <TextField 
-            type="number" 
-            variant="outlined" 
-            inputProps={{ inputMode: 'numeric', pattern: '[0-9]*', style: { textAlign: 'center', fontSize: '1.4rem', color: '#00FF87', padding: '10px 5px', fontWeight: 'bold' } }} 
-            sx={{ width: '65px', background: 'rgba(0,0,0,0.6)', borderRadius: 2, '& fieldset': { borderColor: 'rgba(255,255,255,0.15)' } }} 
-            disabled={isCardLocked} 
-            value={scores[match.id]?.away || ''} 
-            onChange={(e) => handleScoreChange(match.id, 'away', e.target.value)} 
-            onKeyDown={preventInvalidKeys} 
-            placeholder="0" 
-        />
-    </Box>
-
-    {/* BOTÓN DE ACCIÓN */}
-    <Button 
-        fullWidth 
-        variant="contained" 
-        disabled={isCardLocked} 
-        onClick={() => handleSavePrediction(match.id)} 
-        sx={{ 
-            background: isCardLocked ? 'rgba(255,255,255,0.05)' : 'linear-gradient(45deg, #00FF87, #00b35c)', 
-            color: isCardLocked ? 'gray' : '#000', 
-            fontWeight: '900', 
-            py: 1.5, 
-            borderRadius: 2.5
-        }}
-    >
-        {scores[match.id]?.isSubmitted ? 'PRONÓSTICO ENVIADO' : match.is_locked ? 'PARTIDO CERRADO' : 'GUARDAR PRONÓSTICO'}
-    </Button>
-</CardContent>
+                                                    <Button fullWidth variant="contained" disabled={isCardLocked} onClick={() => handleSavePrediction(match.id)} sx={{ background: isCardLocked ? 'rgba(255,255,255,0.05)' : 'linear-gradient(45deg, #00FF87, #00b35c)', color: isCardLocked ? 'gray' : '#000', fontWeight: '900', py: 1.5, borderRadius: 2.5 }}>
+                                                        {scores[match.id]?.isSubmitted ? 'PRONÓSTICO ENVIADO' : match.is_locked ? 'PARTIDO CERRADO' : 'GUARDAR PRONÓSTICO'}
+                                                    </Button>
+                                                </CardContent>
                                             </Card>
-                                        </Grid>
+                                        </Box>
                                     );
                                 })
                             )}
-                        </Grid>
+                        </Box>
                     </>
                 )}
 
-                {/* VISTA 2: RANKING (Sin Cambios) */}
                 {currentTab === 1 && (
                     <TableContainer component={Paper} sx={{ background: 'rgba(30, 30, 30, 0.6)', backdropFilter: 'blur(10px)', borderRadius: 4, border: '1px solid rgba(255, 255, 255, 0.1)' }}>
                         <Table aria-label="Ranking Table">
@@ -440,7 +359,6 @@ const Dashboard = () => {
                     </TableContainer>
                 )}
 
-                {/* VISTA 3: EVIDENCIA PÚBLICA (Sin Cambios) */}
                 {currentTab === 2 && (
                     <TableContainer component={Paper} sx={{ background: 'rgba(30, 30, 30, 0.6)', backdropFilter: 'blur(10px)', borderRadius: 4, border: '1px solid rgba(255, 255, 255, 0.1)' }}>
                         <Table aria-label="Evidencia Table" size="small">
